@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>APOIO LISTA 17 — DINÂMICA DA ROTAÇÃO</title>
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<style>
+:root{
+  --accent:#0284c7; --accent-dark:#0369a1; --hdr1:#e0f2fe; --hdr2:#bae6fd;
+  --bg:#f8fafc; --card:#fff; --text:#0f2a4a; --border:#e2e8f0;
+  --explain-bg:#fffbeb; --explain-border:#f59e0b; --explain-text:#78350f;
+  --ok-bg:#ecfdf5; --ok-border:#10b981; --ok-text:#065f46;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;margin:0;padding:14px;font-size:16px}
+.container{max-width:920px;margin:0 auto}
+
+/* ---------- Cabeçalho (empilha no celular) ---------- */
+header{background:linear-gradient(135deg,var(--hdr1),var(--hdr2));border:1px solid #7dd3fc;border-radius:14px;padding:14px 20px;margin-bottom:12px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;box-shadow:0 4px 15px -3px rgba(3,105,161,.1)}
+.header-texto{flex:1;min-width:220px}
+header h1{margin:0 0 4px;font-size:1.35rem;line-height:1.2;color:var(--accent-dark)}
+header p{margin:0;font-size:.88rem;color:#0c4a6e}
+.tag{display:inline-block;background:rgba(255,255,255,.75);color:var(--accent-dark);padding:3px 10px;border-radius:20px;font-size:.75rem;margin-top:6px;font-weight:600;border:1px solid #93c5fd}
+.logo{height:64px;width:auto;flex-shrink:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.estado{display:none;margin:0 0 12px;padding:9px 14px;border-radius:10px;font-size:.88rem;font-weight:600;cursor:pointer;background:#fef3c7;color:#78350f;border:1px solid #fcd34d}
+body.prof .estado{display:block}
+body.liberado .estado{background:#dcfce7;color:#14532d;border-color:#86efac}
+.btn.lock{background:#94a3b8;cursor:default;pointer-events:none}
+
+/* ---------- Seletor de curso / turma ---------- */
+.seletor{position:sticky;top:0;z-index:20;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:12px;
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.seletor label{display:block;font-size:.7rem;font-weight:700;color:var(--accent-dark);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+.seletor select{width:100%;min-height:46px;font-size:16px;padding:8px 10px;border:1.5px solid #93c5fd;border-radius:10px;background:#fff;color:var(--text);appearance:auto}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+.info div{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:.86rem}
+.info b{display:block;font-size:.68rem;color:var(--accent-dark);text-transform:uppercase;letter-spacing:.04em}
+
+/* ---------- Blocos de teoria / fórmulas ---------- */
+.bloco{background:var(--card);border:1px solid var(--border);border-left:5px solid var(--accent);border-radius:12px;padding:14px 16px;margin-bottom:14px;overflow-x:auto}
+.bloco h2{margin:0 0 8px;font-size:1.1rem;color:var(--accent-dark)}
+details.bloco summary{cursor:pointer;font-weight:700;color:var(--accent-dark);min-height:32px}
+
+
+/* ---------- Formulário: relações com explicação ---------- */
+.rel{border:1px solid #bae6fd;background:#f0f9ff;border-radius:10px;padding:10px 12px;margin:10px 0}
+.rel-n{font-weight:700;color:var(--accent-dark);font-size:.95rem;margin-bottom:2px}
+.rel-f{overflow-x:auto;overflow-y:hidden;margin:2px 0;padding:.5em 0 .6em}
+.rel-t{font-size:.92rem;overflow-x:auto}
+.rel-p{margin-top:6px;font-size:.88rem;background:var(--explain-bg);border-left:4px solid var(--explain-border);color:var(--explain-text);border-radius:0 8px 8px 0;padding:6px 10px}
+.legenda{font-size:.86rem;color:#334e68;margin:4px 0 0}
+
+/* ---------- Atividades ---------- */
+.exercise-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:18px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.exercise-card h3{margin:0 0 10px;font-size:1.08rem;color:var(--accent-dark)}
+.enunciado{background:#f1f5f9;border-radius:10px;padding:12px 14px;margin-bottom:12px;overflow-x:auto}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 18px;min-height:46px;font-size:1rem;font-weight:700;cursor:pointer;touch-action:manipulation}
+.btn:active{background:var(--accent-dark)}
+.btn.sec{background:#64748b}
+.progresso{margin-left:10px;font-size:.85rem;color:#475569;font-weight:600}
+.passo{display:none;border-left:4px solid var(--accent);background:var(--solution-bg,#f0f9ff);border-radius:0 10px 10px 0;padding:12px 14px;margin:12px 0;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.passo-n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:.85rem;margin-right:8px}
+.passo-t{font-weight:700;color:var(--accent-dark)}
+.calc{margin:8px 0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;max-width:100%;padding:.55em 0 .65em}
+.legenda-eq{margin-top:8px;background:#eef6ff;border-left:4px solid #60a5fa;color:#1e3a8a;border-radius:0 8px 8px 0;padding:8px 12px;font-size:.88rem;overflow-x:auto}
+.legenda-eq .lg-t{display:block;font-weight:700;margin-bottom:3px}
+.legenda-eq .lg-i{display:block;margin:2px 0}
+.explicacao{overflow-x:auto;background:var(--explain-bg);border-left:4px solid var(--explain-border);color:var(--explain-text);border-radius:0 8px 8px 0;padding:10px 12px;margin-top:8px;font-size:.93rem}
+.nav-inline{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.resposta{display:none;background:var(--ok-bg);border:2px solid var(--ok-border);color:var(--ok-text);border-radius:12px;padding:12px 14px;margin-top:12px;overflow-x:auto;animation:in .35s ease}
+mjx-container{max-width:100%}
+mjx-container[display="true"]{margin:0!important}
+
+footer{text-align:center;font-size:.8rem;color:#64748b;margin:22px 0 8px}
+
+/* ---------- Celular ---------- */
+#modal{display:none;position:fixed;inset:0;background:rgba(15,42,74,.55);z-index:50;align-items:center;justify-content:center;padding:16px}
+#modal.on{display:flex}
+#modal form{background:#fff;border-radius:14px;padding:18px;width:100%;max-width:320px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#modal h4{margin:0 0 10px;color:#0f2a4a;font-size:1rem}
+#modal input{width:100%;font-size:16px;padding:10px;border:1.5px solid #93c5fd;border-radius:10px;margin-bottom:8px}
+#modal .msg{color:#b91c1c;font-size:.85rem;min-height:1.1em;margin-bottom:6px}
+#modal .linha{display:flex;gap:8px}#modal .linha .btn{flex:1;width:auto}
+@media (max-width:600px){
+  body{padding:10px}
+  header{flex-direction:column;align-items:stretch;padding:12px 14px}
+  .logo{order:-1;height:54px;align-self:flex-start}
+  header h1{font-size:1.15rem}
+  .seletor{gap:8px;padding:8px 10px}
+  .seletor select{font-size:15px;padding:6px 8px}
+  .btn{width:100%}
+  .nav-inline .btn{width:100%}
+  .progresso{display:block;margin:8px 0 0}
+  .exercise-card{padding:12px}
+}
+@media print{
+  .seletor,.btn,.nav-inline,.estado{display:none!important}
+  .passo,.resposta{display:block!important;animation:none}
+  body{background:#fff;padding:0}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <img class="logo" id="logo" role="button" tabindex="0" alt="SENAI" src="data:image/png;base64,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">
+  <div class="header-texto">
+    <h1 id="h-titulo"></h1>
+    <p id="h-sub"></p>
+    <span class="tag" id="h-tag"></span>
+  </div>
+</header>
+
+<div class="seletor" id="seletor">
+  <div><label for="sel-curso">Curso</label><select id="sel-curso"></select></div>
+  <div><label for="sel-turma">Turma</label><select id="sel-turma"></select></div>
+</div>
+
+<div class="estado" id="estado" role="button" tabindex="0"></div>
+<div id="modal"><form id="form-senha" autocomplete="off"><h4>🔐 Área do professor</h4><input type="password" id="senha" placeholder="Senha" autocomplete="off"><div class="msg" id="senha-msg"></div><div class="linha"><button type="submit" class="btn">Entrar</button><button type="button" class="btn sec" id="senha-cancel">Cancelar</button></div></form></div>
+<div class="info" id="info"></div>
+<div id="teoria"></div>
+<div id="exercicios"></div>
+<footer id="rodape"></footer>
+</div>
+
+<script>
+const SPEC = {"tipo": "fisica", "titulo": "APOIO LISTA 17 — DINÂMICA DA ROTAÇÃO", "subtitulo": "Física aplicada a processos químicos · {curso}", "disciplina": "Física", "referencia": "Física I: Mecânica (Sears & Zemansky)", "aula": "Aula 17", "padrao": {"curso": "pq", "turma": "pq2"}, "seletor": false, "ocultar_info": true, "rodape": "Física Aplicada a Processos Químicos • Prof. Marcos Monteiro • SENAI", "teoria": [{"titulo": "📘 Como usar este formulário", "recolhivel": false, "html": "<p>A Lista 17 trata da <strong>dinâmica da rotação<\/strong>: tudo o que você já sabe da translação (força, massa, aceleração, energia) tem um “irmão” na rotação (torque, momento de inércia, aceleração angular, energia de rotação). Abra cada tópico abaixo, leia a relação e <em>só então<\/em> resolva a atividade.<\/p>\n <p class=\"legenda\"><strong>Unidades:<\/strong> use sempre o SI — rad/s para velocidade angular, rad/s² para aceleração angular, N·m para torque e kg·m² para momento de inércia. Converta rpm em rad/s <em>antes<\/em> de substituir.<\/p>\n <div class=\"rel\"><div class=\"rel-n\">Tradução translação ↔ rotação<\/div><div class=\"rel-t\">posição $x$ ↔ ângulo $\\theta$ &nbsp;|&nbsp; velocidade $v$ ↔ $\\omega$ &nbsp;|&nbsp; aceleração $a$ ↔ $\\alpha$ &nbsp;|&nbsp; massa $m$ ↔ momento de inércia $I$ &nbsp;|&nbsp; força $F$ ↔ torque $\\tau$ &nbsp;|&nbsp; $F=ma$ ↔ $\\tau=I\\alpha$ &nbsp;|&nbsp; $\\tfrac12mv^2$ ↔ $\\tfrac12I\\omega^2$<\/div><\/div>"}, {"titulo": "1) Cinemática da rotação (A1, A3, A4, A5)", "recolhivel": true, "html": "<div class=\"rel\"><div class=\"rel-n\">Conversão de rpm<\/div><div class=\"rel-f\">$$\\omega=\\frac{\\text{rpm}\\cdot2\\pi}{60}$$<\/div><div class=\"rel-t\">Uma volta equivale a $2\\pi$ rad e um minuto a 60 s. Assim, $150\\,rpm=5\\pi\\approx15{,}7\\,rad/s$.<\/div><div class=\"rel-p\"><strong>Na planta:<\/strong> o inversor do motor do agitador e a centrífuga mostram rpm; os cálculos exigem rad/s.<\/div><\/div><div class=\"rel\"><div class=\"rel-n\">Aceleração angular constante<\/div><div class=\"rel-f\">$$\\alpha=\\frac{\\omega_f-\\omega_0}{\\Delta t}$$<\/div><div class=\"rel-t\">É quanto a velocidade angular muda a cada segundo (rad/s²). $\\omega_0$ é a velocidade inicial e $\\omega_f$ a final.<\/div><div class=\"rel-p\"><strong>Na planta:<\/strong> rampa de aceleração do motor do reator: partir do repouso até a rotação de operação.<\/div><\/div><div class=\"rel\"><div class=\"rel-n\">Equações do movimento com $\\alpha$ constante<\/div><div class=\"rel-f\">$$\\begin{gathered}\\omega_f=\\omega_0+\\alpha t \\\\ \\text{logo} \\\\ \\theta=\\omega_0t+\\tfrac12\\alpha t^2\\end{gathered}$$<\/div><div class=\"rel-t\">Mesma forma do MRUV: $\\theta$ é o ângulo (rad) percorrido no tempo $t$.<\/div><\/div><div class=\"rel\"><div class=\"rel-n\">Definições instantâneas (notação de Leibniz)<\/div><div class=\"rel-f\">$$\\begin{gathered}\\omega=\\frac{d\\theta}{dt} \\\\ \\text{logo} \\\\ \\alpha=\\frac{d\\omega}{dt}=\\frac{d^2\\theta}{dt^2}\\end{gathered}$$<\/div><div class=\"rel-t\">A velocidade angular é a derivada do ângulo em relação ao tempo; a aceleração angular é a derivada da velocidade angular. Quando $\\alpha$ é constante, caímos nas fórmulas acima.<\/div><\/div><div class=\"rel\"><div class=\"rel-n\">Ligação linear ↔ angular<\/div><div class=\"rel-f\">$$\\begin{gathered}v=\\omega R \\\\ \\text{logo} \\\\ a=\\alpha R\\end{gathered}$$<\/div><div class=\"rel-t\">Para um ponto a distância $R$ do eixo, ou para um cabo que não desliza numa polia, a velocidade e a aceleração lineares valem $R$ vezes as angulares.<\/div><\/div>"}, {"titulo": "2) Torque e segunda lei de Newton para rotação (A1, A5)", "recolhivel": true, "html": "<div class=\"rel\"><div class=\"rel-n\">Torque de uma força<\/div><div class=\"rel-f\">$$\\tau=F\\,r\\,\\sin\\varphi$$<\/div><div class=\"rel-t\">$\\tau$ mede a capacidade de uma força girar um corpo. $r$ é a distância do eixo ao ponto de aplicação e $\\varphi$ o ângulo entre $\\vec r$ e a força. Para força perpendicular ao braço: $\\tau=F\\,r$.<\/div><div class=\"rel-p\"><strong>Na planta:<\/strong> a tração do cabo na borda da polia produz torque $T\\,R$.<\/div><\/div><div class=\"rel\"><div class=\"rel-n\">Segunda lei para rotação<\/div><div class=\"rel-f\">$$\\sum\\tau=I\\,\\alpha$$<\/div><div class=\"rel-t\">O torque <strong>líquido<\/strong> (soma dos torques) causa a aceleração angular, do mesmo jeito que a força resultante causa a aceleração linear.<\/div><\/div><div class=\"rel\"><div class=\"rel-n\">Trabalho do torque e teorema trabalho–energia<\/div><div class=\"rel-f\">$$\\begin{gathered}W=\\tau\\,\\theta \\\\ \\text{logo} \\\\ W=\\Delta E_c\\end{gathered}$$<\/div><div class=\"rel-t\">O trabalho do torque constante é torque vezes o ângulo girado (rad) e é igual à variação da energia cinética de rotação.<\/div><\/div>"}, {"titulo": "3) Momento de inércia e corpos compostos (A2, A3, A5)", "recolhivel": true, "html": "<div class=\"rel\"><div class=\"rel-n\">Momento de inércia: o que é<\/div><div class=\"rel-f\">$$I=\\sum m_i\\,r_i^{\\,2}$$<\/div><div class=\"rel-t\">Soma da massa de cada pedaço vezes o quadrado da sua distância ao eixo. Massa <strong>longe<\/strong> do eixo pesa muito mais: a distância entra ao quadrado.<\/div><\/div><div class=\"rel\"><div class=\"rel-n\">Formas geométricas usuais<\/div><div class=\"rel-f\">$$\\begin{gathered}I_{disco}=\\tfrac12MR^2 \\\\ \\text{logo} \\\\ I_{haste,cm}=\\frac{mL^2}{12}\\end{gathered}$$<\/div><div class=\"rel-t\">Cilindro/disco maciço girando pelo eixo central: $\\tfrac12MR^2$. Haste fina girando pelo seu <strong>centro<\/strong>: $mL^2/12$. (Pela extremidade seria $mL^2/3$.)<\/div><\/div><div class=\"rel\"><div class=\"rel-n\">Teorema dos eixos paralelos (Steiner)<\/div><div class=\"rel-f\">$$I=I_{cm}+m\\,d^2$$<\/div><div class=\"rel-t\">Para girar em torno de um eixo paralelo ao que passa pelo centro de massa, some $m\\,d^2$, sendo $d$ a distância entre os dois eixos. <strong>Atenção:<\/strong> $I_{cm}$ precisa ser o momento de inércia em relação ao centro de massa.<\/div><div class=\"rel-p\"><strong>Na planta:<\/strong> as pás de um agitador ficam afastadas do eixo, e esse afastamento domina o momento de inércia.<\/div><\/div><div class=\"rel\"><div class=\"rel-n\">Corpos compostos<\/div><div class=\"rel-f\">$$I_{total}=I_1+I_2+\\dots$$<\/div><div class=\"rel-t\">Os momentos de inércia, <strong>calculados em relação ao mesmo eixo<\/strong>, simplesmente se somam.<\/div><\/div>"}, {"titulo": "4) Energia no movimento de rotação e rolamento (A1, A3, A5)", "recolhivel": true, "html": "<div class=\"rel\"><div class=\"rel-n\">Energia cinética de rotação<\/div><div class=\"rel-f\">$$E_c=\\tfrac12I\\omega^2$$<\/div><div class=\"rel-t\">Com $\\omega$ em rad/s e $I$ em kg·m², a energia sai em joules.<\/div><\/div><div class=\"rel\"><div class=\"rel-n\">Rolamento sem deslizar<\/div><div class=\"rel-f\">$$\\begin{gathered}v_{cm}=\\omega R \\\\ \\text{logo} \\\\ E_c=\\tfrac12Mv_{cm}^2+\\tfrac12I\\omega^2\\end{gathered}$$<\/div><div class=\"rel-t\">O corpo que rola tem duas parcelas de energia: translação do centro de massa e rotação em torno dele.<\/div><\/div><div class=\"rel\"><div class=\"rel-n\">Conservação de energia mecânica<\/div><div class=\"rel-f\">$$Mgh=\\tfrac12Mv^2+\\tfrac12I\\omega^2$$<\/div><div class=\"rel-t\">Sem perdas, a energia potencial perdida na descida vira energia cinética de translação <strong>mais<\/strong> de rotação. Para cilindro maciço: $v=\\sqrt{4gh/3}$.<\/div><div class=\"rel-p\"><strong>Na planta:<\/strong> tambores rolando em rampas de carga e descarga.<\/div><\/div>"}, {"titulo": "5) Momento angular e acoplamento rotacional (A4)", "recolhivel": true, "html": "<div class=\"rel\"><div class=\"rel-n\">Momento angular<\/div><div class=\"rel-f\">$$L=I\\,\\omega$$<\/div><div class=\"rel-t\">Medida da “quantidade de rotação” de um corpo (kg·m²/s).<\/div><\/div><div class=\"rel\"><div class=\"rel-n\">Conservação do momento angular<\/div><div class=\"rel-f\">$$\\begin{gathered}\\tau_{ext}=0 \\\\ \\text{logo} \\\\ I_1\\omega_1=I_2\\omega_2\\end{gathered}$$<\/div><div class=\"rel-t\">Sem torque externo líquido, $L$ não muda. Se $I$ aumenta, $\\omega$ diminui, e vice-versa. Vale mesmo em acoplamentos rápidos (colisão rotacional).<\/div><div class=\"rel-p\"><strong>Na planta:<\/strong> acoplar um porta-amostras ao eixo de uma centrífuga sem o motor atuar.<\/div><\/div><div class=\"rel\"><div class=\"rel-n\">Energia numa colisão inelástica rotacional<\/div><div class=\"rel-f\">$$\\begin{gathered}E_c=\\frac{L^2}{2I} \\\\ \\text{logo} \\\\ \\frac{E_{c,2}}{E_{c,1}}=\\frac{I_1}{I_2}\\end{gathered}$$<\/div><div class=\"rel-t\">O momento angular se conserva, mas a energia cinética <strong>não<\/strong>: se $I$ aumenta, $E_c$ diminui e a diferença vira calor, deformação e ruído no acoplamento.<\/div><\/div>"}, {"titulo": "6) Sistema massa–polia (A5)", "recolhivel": true, "html": "<div class=\"rel\"><div class=\"rel-n\">Translação do bloco<\/div><div class=\"rel-f\">$$m\\,g-T=m\\,a$$<\/div><div class=\"rel-t\">Para o corpo que desce, adote o sentido para baixo como positivo: o peso puxa e a tração do cabo segura.<\/div><\/div><div class=\"rel\"><div class=\"rel-n\">Rotação da polia<\/div><div class=\"rel-f\">$$\\begin{gathered}T\\,R=I\\,\\alpha \\\\ \\text{logo} \\\\ a=\\alpha R\\end{gathered}$$<\/div><div class=\"rel-t\">A tração do cabo, aplicada na borda (braço $R$), é o único torque. O cabo não desliza: a aceleração do bloco é a aceleração da borda da polia.<\/div><\/div><div class=\"rel\"><div class=\"rel-n\">Aceleração do sistema<\/div><div class=\"rel-f\">$$\\begin{gathered}a=\\frac{m\\,g}{m+\\dfrac{I}{R^2}} \\\\ \\text{logo} \\\\ \\left(\\text{polia maciça: }a=\\frac{m\\,g}{m+\\tfrac12M}\\right)\\end{gathered}$$<\/div><div class=\"rel-t\">Combine as duas equações. A polia “soma” à massa do bloco uma massa efetiva $I/R^2$; por isso a aceleração é menor que $g$.<\/div><div class=\"rel-p\"><strong>Na planta:<\/strong> içamento de tambores com polia: quanto maior a polia, maior a frenagem natural da descida.<\/div><\/div>"}], "exercicios": [{"titulo": "Atividade 1 — Agitador do reator: torque e energia de rotação", "enunciado": "<p>No reator de mistura de uma planta de processos químicos, o eixo do agitador (com as pás acopladas) possui momento de inércia total de $0{,}85\\,kg\\cdot m^2$ em relação ao eixo de rotação. Partindo do repouso, o motor deve levar o eixo à velocidade de operação de $150\\,rpm$ em $4{,}0\\,s$, com aceleração angular constante. Determine:<\/p>\n<ol type=\"a\"><li>o torque líquido que o motor deve fornecer ao eixo;<\/li>\n<li>a energia cinética de rotação armazenada no sistema ao atingir a velocidade de operação.<\/li><\/ol>", "passos": [{"titulo": "Converter a rotação para rad/s", "calculo": "\\begin{gathered}\\omega_0=0 \\\\ \\text{logo} \\\\ \\omega_f = \\frac{150\\cdot2\\pi}{60} = 5\\pi \\\\ \\omega_f \\approx 15{,}71\\ \\text{rad/s}\\end{gathered}", "porque": "O motor informa rpm (voltas por minuto), mas a segunda lei da rotação exige rad/s. Cada volta tem $2\\pi$ rad e cada minuto tem 60 s. Guardar $5\\pi$ evita erro de arredondamento.", "legenda": [["\\omega_0,\\,\\omega_f", "velocidade angular inicial e final (rad/s)"], ["\\pi", "razão entre circunferência e diâmetro (≈ 3,1416)"], ["\\approx", "aproximadamente igual (resultado arredondado)"]]}, {"titulo": "Aceleração angular constante", "calculo": "\\begin{gathered}\\alpha = \\frac{\\omega_f-\\omega_0}{\\Delta t} = \\frac{15{,}71-0}{4{,}0} \\\\ \\alpha \\approx 3{,}93\\ \\text{rad/s}^2\\end{gathered}", "porque": "Como a aceleração é constante, ela é a variação da velocidade angular dividida pelo tempo. É o “quanto o eixo ganha de rad/s a cada segundo”.", "legenda": [["\\omega_0,\\,\\omega_f", "velocidade angular inicial e final (rad/s)"], ["\\alpha", "aceleração angular (rad/s²)"], ["t", "tempo (s)"], ["\\Delta", "variação de uma grandeza (valor final menos valor inicial)"], ["\\approx", "aproximadamente igual (resultado arredondado)"]]}, {"titulo": "(a) Torque líquido (2ª lei para rotação)", "calculo": "\\tau_{liq}=I\\,\\alpha=0{,}85\\cdot3{,}93\\approx3{,}34\\ \\text{N}\\cdot\\text{m}", "porque": "É a versão rotacional de $F=ma$: o torque líquido é o momento de inércia vezes a aceleração angular. Se houvesse atrito nos mancais, o motor precisaria de torque maior.", "legenda": [["\\alpha", "aceleração angular (rad/s²)"], ["\\tau_{liq}", "torque líquido aplicado ao eixo (N·m)"], ["I", "momento de inércia do eixo com as pás (kg·m²)"], ["\\approx", "aproximadamente igual (resultado arredondado)"]]}, {"titulo": "(b) Energia cinética de rotação", "calculo": "\\begin{gathered}E_c = \\tfrac12I\\omega_f^2 \\\\ E_c = \\tfrac12\\cdot0{,}85\\cdot(15{,}71)^2 \\approx 105\\ \\text{J}\\end{gathered}", "porque": "Com $\\omega$ em rad/s e $I$ em kg·m², a energia sai direto em joules.", "legenda": [["\\omega_0,\\,\\omega_f", "velocidade angular inicial e final (rad/s)"], ["I", "momento de inércia do eixo com as pás (kg·m²)"], ["E_c", "energia cinética de rotação (J)"], ["\\approx", "aproximadamente igual (resultado arredondado)"]]}, {"titulo": "Conferência pelo trabalho do torque", "calculo": "\\begin{gathered}\\theta = \\tfrac12\\alpha t^2 = \\tfrac12\\cdot3{,}93\\cdot4{,}0^2 \\\\ \\theta \\approx 31{,}4\\ \\text{rad} \\\\ \\text{logo} \\\\ W=\\tau_{liq}\\,\\theta=3{,}34\\cdot31{,}4\\approx105\\ \\text{J}\\end{gathered}", "porque": "O trabalho do torque ao longo do ângulo girado ($W=\\tau\\theta$) deve igualar a energia cinética final (teorema trabalho–energia). Os dois resultados coincidem: 105 J.", "legenda": [["\\alpha", "aceleração angular (rad/s²)"], ["t", "tempo (s)"], ["\\tau_{liq}", "torque líquido aplicado ao eixo (N·m)"], ["\\theta", "ângulo girado pelo eixo (rad)"], ["W", "trabalho do torque (J)"], ["\\approx", "aproximadamente igual (resultado arredondado)"]]}], "resposta": "<ul style=\"margin:6px 0 0;padding-left:20px\"><li>a) $\\tau_{liq}\\approx3{,}34\\,N\\cdot m$<\/li><li>b) $E_c\\approx105\\,J$ (conferido por $W=\\tau\\theta$).<\/li><\/ul>"}, {"titulo": "Atividade 2 — Agitador tipo turbina: momento de inércia de corpo composto", "enunciado": "<p>Um agitador tipo turbina, usado em um tanque de homogeneização, é composto por um disco central maciço de massa $2{,}0\\,kg$ e raio $0{,}15\\,m$, ao qual estão fixadas 4 pás retangulares delgadas, cada uma com massa $0{,}50\\,kg$ e comprimento $0{,}20\\,m$, dispostas radialmente a partir da borda do disco (cada pá se comporta como uma haste fina). Calcule o momento de inércia total do conjunto (disco + 4 pás) em relação ao eixo central de rotação.<\/p>", "passos": [{"titulo": "Plano: somar as partes", "calculo": "I_{tot}=I_{disco}+4\\,I_{p}", "porque": "O momento de inércia é aditivo <strong>desde que todas as partes sejam calculadas em relação ao mesmo eixo<\/strong> (aqui, o eixo central). Vamos achar $I$ do disco e $I$ de uma pá.", "legenda": [["I_{tot}", "momento de inércia total do conjunto (kg·m²)"], ["I_{disco}", "momento de inércia do disco (kg·m²)"], ["I_{p}", "momento de inércia de uma pá em relação ao eixo central (kg·m²)"]]}, {"titulo": "Momento de inércia do disco", "calculo": "\\begin{gathered}I_{disco} = \\tfrac12MR^2 \\\\ I_{disco} = \\tfrac12\\cdot2{,}0\\cdot(0{,}15)^2 \\\\ I_{disco} = 0{,}0225\\ \\text{kg}\\cdot\\text{m}^2\\end{gathered}", "porque": "Disco maciço girando pelo seu centro: fórmula $\\tfrac12MR^2$.", "legenda": [["I_{disco}", "momento de inércia do disco (kg·m²)"], ["M", "massa do disco (kg)"], ["R", "raio do disco (m)"]]}, {"titulo": "Pá em torno do próprio centro", "calculo": "\\begin{gathered}I_{cm} = \\frac{m\\,L^2}{12} \\\\ I_{cm} = \\frac{0{,}50\\cdot(0{,}20)^2}{12} \\\\ I_{cm} \\approx 1{,}67\\times10^{-3}\\ \\text{kg}\\cdot\\text{m}^2\\end{gathered}", "porque": "A fórmula da haste fina em torno do <strong>centro de massa<\/strong> é $mL^2/12$. Esse é o ponto de partida para usar o teorema dos eixos paralelos.", "legenda": [["I_{cm}", "momento de inércia da pá em relação ao seu centro de massa (kg·m²)"], ["m", "massa de uma pá (kg)"], ["L", "comprimento da pá (m)"], ["\\approx", "aproximadamente igual (resultado arredondado)"]]}, {"titulo": "Distância do centro da pá ao eixo", "calculo": "d=R+\\frac{L}{2}=0{,}15+0{,}10=0{,}25\\ \\text{m}", "porque": "A pá começa na borda do disco (a $R=0{,}15\\,m$ do eixo) e seu centro de massa está na metade do comprimento, $L/2=0{,}10\\,m$, mais adiante.", "legenda": [["R", "raio do disco (m)"], ["L", "comprimento da pá (m)"], ["d", "distância do centro da pá ao eixo central (m)"]]}, {"titulo": "Teorema dos eixos paralelos", "calculo": "\\begin{gathered}I_{p} = I_{cm}+m\\,d^2 \\\\ I_{p} = 1{,}67\\times10^{-3}+0{,}50\\cdot(0{,}25)^2 \\\\ I_{p} \\approx 0{,}0329\\ \\text{kg}\\cdot\\text{m}^2\\end{gathered}", "porque": "Como a pá gira em torno de um eixo afastado do seu centro, somamos $m\\,d^2$. Observe: o afastamento contribui com $0{,}03125$, quase 20 vezes mais que o $I_{cm}$ da própria pá.", "legenda": [["I_{p}", "momento de inércia de uma pá em relação ao eixo central (kg·m²)"], ["I_{cm}", "momento de inércia da pá em relação ao seu centro de massa (kg·m²)"], ["m", "massa de uma pá (kg)"], ["d", "distância do centro da pá ao eixo central (m)"], ["\\approx", "aproximadamente igual (resultado arredondado)"]]}, {"titulo": "As quatro pás", "calculo": "4\\,I_{p}=4\\cdot0{,}0329\\approx0{,}1317\\ \\text{kg}\\cdot\\text{m}^2", "porque": "As quatro pás são idênticas e estão à mesma distância do eixo, então basta multiplicar por 4.", "legenda": [["I_{p}", "momento de inércia de uma pá em relação ao eixo central (kg·m²)"], ["\\approx", "aproximadamente igual (resultado arredondado)"]]}, {"titulo": "Momento de inércia total", "calculo": "I_{tot}=0{,}0225+0{,}1317\\approx0{,}154\\ \\text{kg}\\cdot\\text{m}^2", "porque": "As pás têm a mesma massa total do disco (4 × 0,50 = 2,0 kg), mas respondem por cerca de 85% do momento de inércia, porque estão longe do eixo. <strong>Observação:<\/strong> usar $mL^2/3$ (haste girando pela sua ponta) ignoraria que a ponta da pá está a $0{,}15\\,m$ do eixo e subestimaria $I$.", "legenda": [["I_{tot}", "momento de inércia total do conjunto (kg·m²)"], ["\\approx", "aproximadamente igual (resultado arredondado)"]]}], "resposta": "$I_{tot}=I_{disco}+4I_p\\approx0{,}0225+0{,}1317\\approx\\mathbf{0{,}154\\,kg\\cdot m^2}$"}, {"titulo": "Atividade 3 — Tambor de 200 L na rampa: rolamento e conservação de energia", "enunciado": "<p>Um tambor cilíndrico maciço contendo 200 litros de produto químico (massa total $60\\,kg$, raio $0{,}30\\,m$) é descarregado de um caminhão por uma rampa inclinada a $15^\\circ$ em relação à horizontal, com $3{,}0\\,m$ de comprimento. O tambor rola sem deslizar, partindo do repouso no topo da rampa. Determine a velocidade linear do centro de massa do tambor ao final da rampa, utilizando a conservação de energia mecânica. Adote $g=9{,}8\\,m/s^2$.<\/p>", "passos": [{"titulo": "Altura vertical de descida", "calculo": "\\begin{gathered}\\theta=15^\\circ \\\\ \\text{logo} \\\\ h=\\ell\\,\\sin\\theta=3{,}0\\cdot0{,}2588\\approx0{,}776\\ \\text{m}\\end{gathered}", "porque": "A energia potencial depende da <strong>altura<\/strong>, não do comprimento da rampa. O comprimento $\\ell=3{,}0\\,m$ é a hipotenusa e a altura é o cateto oposto ao ângulo.", "legenda": [["\\ell", "comprimento da rampa (m)"], ["\\theta", "inclinação da rampa (15°)"], ["15^\\circ", "15 graus: ângulo da rampa com a horizontal"], ["\\sin\\theta", "seno do ângulo (calculadora em graus)"], ["h", "altura vertical de descida (m)"], ["\\approx", "aproximadamente igual (resultado arredondado)"]]}, {"titulo": "Conservação de energia", "calculo": "M\\,g\\,h=\\tfrac12Mv^2+\\tfrac12I\\omega^2", "porque": "Sem perdas, a energia potencial do topo vira energia cinética de <strong>translação<\/strong> mais energia cinética de <strong>rotação<\/strong>.", "legenda": [["h", "altura vertical de descida (m)"], ["M", "massa do tambor (kg)"], ["I", "momento de inércia do cilindro maciço (kg·m²)"], ["v", "velocidade do centro de massa (m/s)"], ["\\omega", "velocidade angular do tambor (rad/s)"], ["g", "aceleração da gravidade (m/s²)"]]}, {"titulo": "Rotação em função de v", "calculo": "\\begin{gathered}I=\\tfrac12MR^2 \\\\ \\text{logo} \\\\ \\omega=\\frac{v}{R} \\\\ \\text{logo} \\\\ \\tfrac12I\\omega^2=\\tfrac14Mv^2\\end{gathered}", "porque": "O tambor é um cilindro maciço ($I=\\tfrac12MR^2$) e rola sem deslizar ($v=\\omega R$). O raio $R$ se cancela.", "legenda": [["M", "massa do tambor (kg)"], ["R", "raio do tambor (m)"], ["I", "momento de inércia do cilindro maciço (kg·m²)"], ["v", "velocidade do centro de massa (m/s)"], ["\\omega", "velocidade angular do tambor (rad/s)"]]}, {"titulo": "Isolar a velocidade", "calculo": "\\begin{gathered}M\\,g\\,h=\\tfrac34Mv^2 \\\\ \\text{logo} \\\\ v=\\sqrt{\\frac{4\\,g\\,h}{3}}\\end{gathered}", "porque": "A massa $M$ também se cancela: um tambor cheio ou meio vazio chega com a mesma velocidade (desde que seja maciço e role sem deslizar).", "legenda": [["h", "altura vertical de descida (m)"], ["M", "massa do tambor (kg)"], ["v", "velocidade do centro de massa (m/s)"], ["g", "aceleração da gravidade (m/s²)"], ["\\sqrt{\\ }", "raiz quadrada"]]}, {"titulo": "Calcular", "calculo": "\\begin{gathered}v = \\sqrt{\\frac{4\\cdot9{,}8\\cdot0{,}776}{3}} \\\\ v = \\sqrt{10{,}15} \\approx 3{,}19\\ \\text{m/s}\\end{gathered}", "porque": "Resultado em metros por segundo, equivalente a cerca de 11,5 km/h.", "legenda": [["v", "velocidade do centro de massa (m/s)"], ["\\approx", "aproximadamente igual (resultado arredondado)"], ["\\sqrt{\\ }", "raiz quadrada"]]}, {"titulo": "Conferência e leitura de energia", "calculo": "\\begin{gathered}M\\,g\\,h=60\\cdot9{,}8\\cdot0{,}776\\approx457\\ \\text{J} \\\\ \\text{logo} \\\\ E_{trans}\\approx304\\ \\text{J} \\\\ \\text{logo} \\\\ E_{rot}\\approx152\\ \\text{J}\\end{gathered}", "porque": "Dois terços da energia ficam na translação e um terço na rotação. Conferência por cinemática: $a=\\tfrac23g\\sin\\theta\\approx1{,}69\\,m/s^2$ e $v=\\sqrt{2a\\ell}=\\sqrt{2\\cdot1{,}69\\cdot3{,}0}\\approx3{,}19\\,m/s$.", "legenda": [["h", "altura vertical de descida (m)"], ["M", "massa do tambor (kg)"], ["E_{trans},\\,E_{rot}", "energia cinética de translação e de rotação (J)"], ["g", "aceleração da gravidade (m/s²)"], ["\\approx", "aproximadamente igual (resultado arredondado)"]]}], "resposta": "$v=\\sqrt{4gh/3}\\approx\\mathbf{3{,}19\\,m/s}$ (com $h\\approx0{,}776\\,m$)."}, {"titulo": "Atividade 4 — Centrífuga de laboratório: conservação do momento angular", "enunciado": "<p>Uma centrífuga de laboratório, usada para separação de fases em análises de processos químicos, possui rotor com momento de inércia de $0{,}018\\,kg\\cdot m^2$ girando a $3000\\,rpm$. Em uma operação de ajuste, um porta-amostras adicional é acoplado rapidamente ao eixo, sem intervenção do motor nesse curto intervalo, elevando o momento de inércia do conjunto para $0{,}021\\,kg\\cdot m^2$. Considerando que não há torque externo líquido durante o acoplamento (processo análogo a uma colisão inelástica rotacional), determine:<\/p>\n<ol type=\"a\"><li>a nova velocidade angular do conjunto;<\/li><li>a variação de energia cinética de rotação do sistema.<\/li><\/ol>", "passos": [{"titulo": "Converter a rotação inicial", "calculo": "\\begin{gathered}\\omega_1 = \\frac{3000\\cdot2\\pi}{60} = 100\\pi \\\\ \\omega_1 \\approx 314{,}16\\ \\text{rad/s}\\end{gathered}", "porque": "Convertemos rpm em rad/s antes de usar as relações de rotação.", "legenda": [["\\omega_1,\\,\\omega_2", "velocidade angular antes e depois do acoplamento (rad/s)"], ["\\pi", "razão entre circunferência e diâmetro (≈ 3,1416)"], ["\\approx", "aproximadamente igual (resultado arredondado)"]]}, {"titulo": "Condição de conservação", "calculo": "\\begin{gathered}\\tau_{ext}=0 \\\\ \\text{logo} \\\\ L_1=L_2 \\\\ \\text{logo} \\\\ I_1\\omega_1=I_2\\omega_2\\end{gathered}", "porque": "Sem torque externo, o momento angular total antes e depois do acoplamento é o mesmo. O acoplamento é rápido, então o motor não tem tempo de agir.", "legenda": [["\\omega_1,\\,\\omega_2", "velocidade angular antes e depois do acoplamento (rad/s)"], ["I_1,\\,I_2", "momento de inércia antes e depois do acoplamento (kg·m²)"], ["\\tau_{ext}", "torque externo líquido (N·m)"], ["L_1,\\,L_2", "momento angular antes e depois (kg·m²/s)"]]}, {"titulo": "(a) Nova velocidade angular", "calculo": "\\begin{gathered}\\omega_2 = \\frac{I_1\\,\\omega_1}{I_2} \\\\ \\omega_2 = \\frac{0{,}018\\cdot314{,}16}{0{,}021} \\\\ \\omega_2 \\approx 269{,}28\\ \\text{rad/s} \\\\ \\text{logo} \\\\ \\omega_2=\\tfrac67\\cdot3000\\approx2571\\ \\text{rpm}\\end{gathered}", "porque": "O momento de inércia aumentou (de 0,018 para 0,021), então a velocidade angular diminui na mesma proporção: fator $0{,}018/0{,}021=6/7$.", "legenda": [["\\omega_1,\\,\\omega_2", "velocidade angular antes e depois do acoplamento (rad/s)"], ["I_1,\\,I_2", "momento de inércia antes e depois do acoplamento (kg·m²)"], ["\\approx", "aproximadamente igual (resultado arredondado)"]]}, {"titulo": "(b) Energia cinética antes", "calculo": "\\begin{gathered}E_{c,1} = \\tfrac12I_1\\omega_1^2 \\\\ E_{c,1} = \\tfrac12\\cdot0{,}018\\cdot(314{,}16)^2 \\\\ E_{c,1} \\approx 888{,}3\\ \\text{J}\\end{gathered}", "porque": "Energia de rotação inicial, com $\\omega$ em rad/s.", "legenda": [["\\omega_1,\\,\\omega_2", "velocidade angular antes e depois do acoplamento (rad/s)"], ["I_1,\\,I_2", "momento de inércia antes e depois do acoplamento (kg·m²)"], ["E_{c,1},\\,E_{c,2}", "energia cinética de rotação antes e depois (J)"], ["\\approx", "aproximadamente igual (resultado arredondado)"]]}, {"titulo": "(b) Energia cinética depois", "calculo": "\\begin{gathered}E_{c,2} = \\tfrac12I_2\\omega_2^2 \\\\ E_{c,2} = \\tfrac12\\cdot0{,}021\\cdot(269{,}28)^2 \\\\ E_{c,2} \\approx 761{,}4\\ \\text{J}\\end{gathered}", "porque": "Mesma fórmula com os valores finais.", "legenda": [["\\omega_1,\\,\\omega_2", "velocidade angular antes e depois do acoplamento (rad/s)"], ["I_1,\\,I_2", "momento de inércia antes e depois do acoplamento (kg·m²)"], ["E_{c,1},\\,E_{c,2}", "energia cinética de rotação antes e depois (J)"], ["\\approx", "aproximadamente igual (resultado arredondado)"]]}, {"titulo": "(b) Variação de energia", "calculo": "\\begin{gathered}\\Delta E_c = E_{c,2}-E_{c,1} = 761{,}4-888{,}3 \\\\ \\Delta E_c \\approx -126{,}9\\ \\text{J} \\\\ \\text{logo} \\\\ \\frac{\\Delta E_c}{E_{c,1}}=-\\frac17\\approx-14{,}3\\%\\end{gathered}", "porque": "O sinal negativo indica que o sistema <strong>perdeu<\/strong> energia cinética: cerca de 14% da energia inicial.", "legenda": [["E_{c,1},\\,E_{c,2}", "energia cinética de rotação antes e depois (J)"], ["E_c", "energia cinética de rotação (J)"], ["\\Delta", "variação de uma grandeza (valor final menos valor inicial)"], ["\\approx", "aproximadamente igual (resultado arredondado)"]]}, {"titulo": "Para onde foi a energia?", "calculo": "\\begin{gathered}\\frac{E_{c,2}}{E_{c,1}} = \\frac{I_1}{I_2} = \\frac67 \\\\ \\frac{E_{c,2}}{E_{c,1}} \\approx 0{,}857\\end{gathered}", "porque": "É a versão rotacional de uma colisão inelástica: o momento angular se conserva, mas a energia cinética não. A diferença (127 J) é dissipada como calor, deformação e ruído no acoplamento (atrito entre as peças).", "legenda": [["I_1,\\,I_2", "momento de inércia antes e depois do acoplamento (kg·m²)"], ["E_{c,1},\\,E_{c,2}", "energia cinética de rotação antes e depois (J)"], ["\\approx", "aproximadamente igual (resultado arredondado)"]]}], "resposta": "<ul style=\"margin:6px 0 0;padding-left:20px\"><li>a) $\\omega_2\\approx269{,}3\\,rad/s$ ($\\approx2571\\,rpm$)<\/li><li>b) $\\Delta E_c\\approx-127\\,J$ (queda de $\\approx14{,}3\\%$), dissipada no acoplamento.<\/li><\/ul>"}, {"titulo": "Atividade 5 — Içamento com polia: massa–polia e rotação acoplada à translação", "enunciado": "<p>Em uma planta de processos químicos, tambores de matéria-prima são baixados do nível superior de armazenamento até o piso de produção por um sistema de içamento com polia. A polia é um cilindro maciço de massa $8{,}0\\,kg$ e raio $0{,}25\\,m$, montada em um eixo com atrito desprezível, sobre a qual passa um cabo ideal (inextensível e de massa desprezível) que não desliza em relação à polia. Em uma das extremidades do cabo está preso um tambor de massa $40\\,kg$, que desce em queda controlada a partir do repouso até o piso, localizado $4{,}5\\,m$ abaixo do ponto de partida. Considere $g=9{,}8\\,m/s^2$. Determine:<\/p>\n<ol type=\"a\"><li>a aceleração linear do tambor durante a descida;<\/li><li>a tensão no cabo;<\/li><li>o tempo necessário para o tambor atingir o piso;<\/li><li>a velocidade angular da polia nesse instante.<\/li><\/ol>", "passos": [{"titulo": "Tambor: 2ª lei de Newton (translação)", "calculo": "m\\,g-T=m\\,a", "porque": "Adotamos o sentido <strong>para baixo<\/strong> como positivo. Sobre o tambor atuam o peso (para baixo) e a tração do cabo (para cima). Como o tambor desce acelerando, o peso é maior que a tração.", "legenda": [["m", "massa do tambor (kg)"], ["T", "tensão no cabo (N)"], ["a", "aceleração do tambor, igual à da borda da polia (m/s²)"], ["g", "aceleração da gravidade (m/s²)"]]}, {"titulo": "Polia: 2ª lei para rotação", "calculo": "\\begin{gathered}T\\,R=I\\,\\alpha=\\tfrac12MR^2\\cdot\\frac{a}{R} \\\\ \\text{logo} \\\\ T=\\tfrac12\\,M\\,a\\end{gathered}", "porque": "O único torque na polia é o da tração na borda ($T\\,R$). O cabo não desliza, então $\\alpha=a/R$. Repare que o raio $R$ se cancela.", "legenda": [["\\alpha", "aceleração angular (rad/s²)"], ["M", "massa da polia (kg)"], ["R", "raio da polia (m)"], ["T", "tensão no cabo (N)"], ["a", "aceleração do tambor, igual à da borda da polia (m/s²)"], ["I", "momento de inércia da polia, ½MR² (kg·m²)"]]}, {"titulo": "Combinar as duas equações", "calculo": "\\begin{gathered}m\\,g-\\tfrac12\\,M\\,a=m\\,a \\\\ \\text{logo} \\\\ a=\\frac{m\\,g}{m+\\tfrac12M}\\end{gathered}", "porque": "Substituímos $T=\\tfrac12Ma$ na equação do tambor. A polia se comporta como uma massa extra de $\\tfrac12M$ que também precisa ser acelerada.", "legenda": [["m", "massa do tambor (kg)"], ["M", "massa da polia (kg)"], ["a", "aceleração do tambor, igual à da borda da polia (m/s²)"], ["g", "aceleração da gravidade (m/s²)"]]}, {"titulo": "(a) Aceleração do tambor", "calculo": "\\begin{gathered}a = \\frac{40\\cdot9{,}8}{40+\\tfrac12\\cdot8{,}0} \\\\ a = \\frac{392}{44} \\approx 8{,}91\\ \\text{m/s}^2\\end{gathered}", "porque": "A aceleração é menor que $g=9{,}8\\,m/s^2$, mas ainda muito alta (91% de $g$): a polia leve “freia” pouco. Para uma descida realmente controlada, seria preciso um freio ou uma polia/redutor com mais inércia.", "legenda": [["a", "aceleração do tambor, igual à da borda da polia (m/s²)"], ["\\approx", "aproximadamente igual (resultado arredondado)"]]}, {"titulo": "(b) Tensão no cabo", "calculo": "\\begin{gathered}T = \\tfrac12\\,M\\,a = \\tfrac12\\cdot8{,}0\\cdot8{,}91 \\\\ T \\approx 35{,}6\\ \\text{N} \\\\ \\text{logo} \\\\ T=m\\,(g-a)=40\\,(9{,}8-8{,}91)\\approx35{,}6\\ \\text{N}\\end{gathered}", "porque": "Calculamos de duas formas (pela polia e pelo tambor) e obtivemos o mesmo valor, o que confere o resultado. A tensão é bem menor que o peso do tambor (392 N), como esperado para um corpo em queda quase livre.", "legenda": [["m", "massa do tambor (kg)"], ["M", "massa da polia (kg)"], ["T", "tensão no cabo (N)"], ["a", "aceleração do tambor, igual à da borda da polia (m/s²)"], ["g", "aceleração da gravidade (m/s²)"], ["\\approx", "aproximadamente igual (resultado arredondado)"]]}, {"titulo": "(c) Tempo para chegar ao piso", "calculo": "\\begin{gathered}H=\\tfrac12\\,a\\,t^2 \\\\ \\text{logo} \\\\ t = \\sqrt{\\frac{2H}{a}} \\\\ t = \\sqrt{\\frac{2\\cdot4{,}5}{8{,}91}} \\approx 1{,}0\\ \\text{s}\\end{gathered}", "porque": "Movimento uniformemente variado a partir do repouso: $H=\\tfrac12at^2$, com $H=4{,}5\\,m$ de desnível.", "legenda": [["t", "tempo (s)"], ["a", "aceleração do tambor, igual à da borda da polia (m/s²)"], ["H", "desnível até o piso (m)"], ["\\approx", "aproximadamente igual (resultado arredondado)"], ["\\sqrt{\\ }", "raiz quadrada"]]}, {"titulo": "(d) Velocidade angular da polia", "calculo": "\\begin{gathered}v=a\\,t=8{,}91\\cdot1{,}005\\approx8{,}95\\ \\text{m/s} \\\\ \\text{logo} \\\\ \\omega = \\frac{v}{R} = \\frac{8{,}95}{0{,}25} \\\\ \\omega \\approx 35{,}8\\ \\text{rad/s}\\end{gathered}", "porque": "O cabo não desliza: a velocidade do tambor é a velocidade da borda da polia, $v=\\omega R$. Isso equivale a cerca de 342 rpm.", "legenda": [["t", "tempo (s)"], ["R", "raio da polia (m)"], ["a", "aceleração do tambor, igual à da borda da polia (m/s²)"], ["v", "velocidade do tambor ao chegar ao piso (m/s)"], ["\\omega", "velocidade angular da polia (rad/s)"], ["\\approx", "aproximadamente igual (resultado arredondado)"]]}, {"titulo": "Verificação por energia", "calculo": "\\begin{gathered}m\\,g\\,H=\\tfrac12mv^2+\\tfrac12I\\omega^2 \\\\ \\text{logo} \\\\ 1764\\approx1604+160\\ \\text{J}\\end{gathered}", "porque": "A energia potencial perdida pelo tambor ($40\\cdot9{,}8\\cdot4{,}5=1764\\,J$) se divide em energia cinética do tambor (1604 J) e da polia (160 J, com $I=\\tfrac12MR^2=0{,}25\\,kg\\cdot m^2$). A soma confere.", "legenda": [["m", "massa do tambor (kg)"], ["I", "momento de inércia da polia, ½MR² (kg·m²)"], ["H", "desnível até o piso (m)"], ["v", "velocidade do tambor ao chegar ao piso (m/s)"], ["\\omega", "velocidade angular da polia (rad/s)"], ["g", "aceleração da gravidade (m/s²)"], ["\\approx", "aproximadamente igual (resultado arredondado)"]]}], "resposta": "<ul style=\"margin:6px 0 0;padding-left:20px\"><li>a) $a=\\dfrac{mg}{m+M/2}\\approx8{,}91\\,m/s^2$<\/li><li>b) $T\\approx35{,}6\\,N$<\/li><li>c) $t\\approx1{,}0\\,s$<\/li><li>d) $\\omega\\approx35{,}8\\,rad/s$ ($\\approx342\\,rpm$)<\/li><\/ul>"}], "simbolos": [{"tex": "\\omega_0,\\,\\omega_f", "txt": "velocidade angular inicial e final (rad/s)", "casa": ["\\omega_0", "\\omega_f"], "ex": [1]}, {"tex": "\\alpha", "txt": "aceleração angular (rad/s²)", "ex": [1, 5]}, {"tex": "t", "txt": "tempo (s)", "ex": [1, 5]}, {"tex": "\\tau_{liq}", "txt": "torque líquido aplicado ao eixo (N·m)", "ex": [1]}, {"tex": "I", "txt": "momento de inércia do eixo com as pás (kg·m²)", "ex": [1]}, {"tex": "E_c", "txt": "energia cinética de rotação (J)", "ex": [1]}, {"tex": "\\theta", "txt": "ângulo girado pelo eixo (rad)", "ex": [1]}, {"tex": "W", "txt": "trabalho do torque (J)", "ex": [1]}, {"tex": "I_{tot}", "txt": "momento de inércia total do conjunto (kg·m²)", "ex": [2]}, {"tex": "I_{disco}", "txt": "momento de inércia do disco (kg·m²)", "ex": [2]}, {"tex": "I_{p}", "txt": "momento de inércia de uma pá em relação ao eixo central (kg·m²)", "ex": [2]}, {"tex": "I_{cm}", "txt": "momento de inércia da pá em relação ao seu centro de massa (kg·m²)", "ex": [2]}, {"tex": "M", "txt": "massa do disco (kg)", "ex": [2]}, {"tex": "R", "txt": "raio do disco (m)", "ex": [2]}, {"tex": "m", "txt": "massa de uma pá (kg)", "ex": [2]}, {"tex": "L", "txt": "comprimento da pá (m)", "ex": [2]}, {"tex": "d", "txt": "distância do centro da pá ao eixo central (m)", "ex": [2]}, {"tex": "\\ell", "txt": "comprimento da rampa (m)", "ex": [3]}, {"tex": "\\theta", "txt": "inclinação da rampa (15°)", "ex": [3]}, {"tex": "15^\\circ", "txt": "15 graus: ângulo da rampa com a horizontal", "casa": ["\\circ"], "ex": [3]}, {"tex": "\\sin\\theta", "txt": "seno do ângulo (calculadora em graus)", "casa": ["\\sin"], "ex": [3]}, {"tex": "h", "txt": "altura vertical de descida (m)", "ex": [3]}, {"tex": "M", "txt": "massa do tambor (kg)", "ex": [3]}, {"tex": "R", "txt": "raio do tambor (m)", "ex": [3]}, {"tex": "I", "txt": "momento de inércia do cilindro maciço (kg·m²)", "ex": [3]}, {"tex": "v", "txt": "velocidade do centro de massa (m/s)", "ex": [3]}, {"tex": "\\omega", "txt": "velocidade angular do tambor (rad/s)", "ex": [3]}, {"tex": "E_{trans},\\,E_{rot}", "txt": "energia cinética de translação e de rotação (J)", "casa": ["E_{trans}", "E_{rot}"], "ex": [3]}, {"tex": "a", "txt": "aceleração do centro de massa ao longo da rampa (m/s²)", "ex": [3]}, {"tex": "\\omega_1,\\,\\omega_2", "txt": "velocidade angular antes e depois do acoplamento (rad/s)", "casa": ["\\omega_1", "\\omega_2"], "ex": [4]}, {"tex": "I_1,\\,I_2", "txt": "momento de inércia antes e depois do acoplamento (kg·m²)", "casa": ["I_1", "I_2"], "ex": [4]}, {"tex": "\\tau_{ext}", "txt": "torque externo líquido (N·m)", "ex": [4]}, {"tex": "L_1,\\,L_2", "txt": "momento angular antes e depois (kg·m²/s)", "casa": ["L_1", "L_2"], "ex": [4]}, {"tex": "E_{c,1},\\,E_{c,2}", "txt": "energia cinética de rotação antes e depois (J)", "casa": ["E_{c,1}", "E_{c,2}"], "ex": [4]}, {"tex": "E_c", "txt": "energia cinética de rotação (J)", "ex": [4]}, {"tex": "m", "txt": "massa do tambor (kg)", "ex": [5]}, {"tex": "M", "txt": "massa da polia (kg)", "ex": [5]}, {"tex": "R", "txt": "raio da polia (m)", "ex": [5]}, {"tex": "T", "txt": "tensão no cabo (N)", "ex": [5]}, {"tex": "a", "txt": "aceleração do tambor, igual à da borda da polia (m/s²)", "ex": [5]}, {"tex": "I", "txt": "momento de inércia da polia, ½MR² (kg·m²)", "ex": [5]}, {"tex": "H", "txt": "desnível até o piso (m)", "ex": [5]}, {"tex": "v", "txt": "velocidade do tambor ao chegar ao piso (m/s)", "ex": [5]}, {"tex": "\\omega", "txt": "velocidade angular da polia (rad/s)", "ex": [5]}, {"tex": "g", "txt": "aceleração da gravidade (m/s²)"}, {"tex": "\\pi", "txt": "razão entre circunferência e diâmetro (≈ 3,1416)"}, {"tex": "\\Delta", "txt": "variação de uma grandeza (valor final menos valor inicial)"}, {"tex": "\\approx", "txt": "aproximadamente igual (resultado arredondado)"}, {"tex": "\\sqrt{\\ }", "txt": "raiz quadrada", "casa": ["\\sqrt"]}], "senha_sha256": "f8d3a81eed70de6636150690695f0a234140c5f5beeb518e2512f9be4bef312e", "sync_url": "https://apoio-pre-prova-fisica-n2-default-rtdb.firebaseio.com/apoio/l17.json"};
+const TURMAS = {"instituicao": "SENAI", "setor": "Coordenação Pedagógica", "cursos": [{"id": "pq", "nome": "Tecnólogo em Processos Químicos", "turmas": [{"id": "pq3", "nome": "3º Período", "docente": "Prof. Marcos Monteiro"}, {"id": "pq2", "nome": "2º Período", "docente": "Prof. Marcos Monteiro"}, {"id": "pq1", "nome": "1º Período", "docente": "Prof. Marcos Monteiro"}]}, {"id": "ai", "nome": "Automação Industrial", "turmas": [{"id": "ai1", "nome": "1º Período", "docente": "Prof. Marcos Monteiro"}]}]};
+
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const $ = id => document.getElementById(id);
+const store = { get(k){ try{return localStorage.getItem(k)}catch(e){return null} }, set(k,v){ try{localStorage.setItem(k,v)}catch(e){} } };
+const key = 'apoio-' + (SPEC.tipo || 'x') + '-' + (SPEC.titulo || '');
+const PADRAO = SPEC.padrao || {};
+
+/* Chamadas ao MathJax em fila: typesetPromise simultâneos duplicam as fórmulas */
+let fila = Promise.resolve();
+function typeset(el){
+  if (!(window.MathJax && MathJax.typesetPromise)) return;
+  fila = fila.then(() => MathJax.typesetPromise(el ? [el] : undefined)).then(() => ajustar(el)).catch(() => {});
+}
+
+/* Nenhuma fórmula pode ficar cortada: toda fórmula (em equação, texto, legenda, resposta) que passar da largura
+   do seu bloco é reduzida proporcionalmente (até 50%); abaixo disso o bloco ainda rola na horizontal. */
+const BLOCOS = '.calc,.rel-f,.rel-t,.rel-p,.enunciado,.explicacao,.resposta,.legenda-eq';
+function ajustar(raiz){
+  (raiz || document).querySelectorAll('mjx-container').forEach(c => {
+    if (c.closest('mjx-assistive-mml')) return;
+    const svg = c.querySelector(':scope > svg'); if (!svg) return;
+    const bl = c.closest(BLOCOS) || c.closest('.bloco'); if (!bl) return;
+    svg.style.width = ''; svg.style.height = '';
+    const cs = getComputedStyle(bl);
+    const disp = bl.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2;
+    const w = svg.getBoundingClientRect().width;
+    if (disp > 20 && w > disp) { const f = Math.max(disp / w, 0.5); svg.style.width = (w * f) + 'px'; svg.style.height = 'auto'; }
+  });
+}
+document.addEventListener('toggle', () => ajustar(), true);   // formulário recolhível: ajusta ao abrir
+window.addEventListener('resize', () => ajustar());
+window.addEventListener('orientationchange', () => setTimeout(() => ajustar(), 300));
+
+/* ---------- Curso / turma ---------- */
+function curso(){ return TURMAS.cursos.find(c => c.id === $('sel-curso').value) || TURMAS.cursos[0]; }
+function turma(){ const c = curso(); return c.turmas.find(t => t.id === $('sel-turma').value) || c.turmas[0]; }
+
+function preencherTurmas(preferida){
+  const c = curso(), s = $('sel-turma');
+  s.innerHTML = c.turmas.map(t => `<option value="${esc(t.id)}">${esc(t.nome)}</option>`).join('');
+  if (preferida && c.turmas.some(t => t.id === preferida)) s.value = preferida;
+}
+
+function atualizarCabecalho(){
+  const c = curso(), t = turma();
+  store.set(key + '-curso', c.id); store.set(key + '-turma', t.id);
+  $('h-titulo').textContent = SPEC.titulo;
+  $('h-sub').textContent = SPEC.subtitulo.replace('{curso}', c.nome);
+  $('h-tag').textContent = (t.docente || SPEC.docente || '') + ' · ' + t.nome;
+  const campos = [
+    ['Curso', c.nome], ['Turma', t.nome], ['Docente', t.docente || SPEC.docente || ''],
+    ['Disciplina', SPEC.disciplina || ''], ['Referência', SPEC.referencia || ''], ['Aula', SPEC.aula || '']
+  ].filter(x => x[1] && SPEC.ocultar_info !== true && !(Array.isArray(SPEC.ocultar_info) && SPEC.ocultar_info.includes(x[0])));
+  $('info').innerHTML = campos.map(x => `<div><b>${esc(x[0])}</b>${esc(x[1])}</div>`).join('');
+  $('info').style.display = (SPEC.ocultar_info === true || !campos.length) ? 'none' : '';
+  document.title = `${SPEC.titulo} — ${t.nome}`;
+}
+
+function iniciarSeletor(){
+  $('sel-curso').innerHTML = TURMAS.cursos.map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('');
+  const q = new URLSearchParams(location.search);
+  const cs = q.get('curso') || store.get(key + '-curso') || PADRAO.curso;
+  if (cs && TURMAS.cursos.some(c => c.id === cs)) $('sel-curso').value = cs;
+  preencherTurmas(q.get('turma') || store.get(key + '-turma') || PADRAO.turma);
+  $('sel-curso').addEventListener('change', () => { preencherTurmas(); atualizarCabecalho(); });
+  $('sel-turma').addEventListener('change', atualizarCabecalho);
+  if (SPEC.seletor === false || (TURMAS.cursos.length === 1 && TURMAS.cursos[0].turmas.length === 1)) $('seletor').style.display = 'none';
+  atualizarCabecalho();
+}
+
+/* ---------- Teoria (formulário, deduções) ---------- */
+function renderTeoria(){
+  $('teoria').innerHTML = (SPEC.teoria || []).map(b => b.recolhivel
+    ? `<details class="bloco"><summary>${esc(b.titulo)}</summary><div>${b.html}</div></details>`
+    : `<div class="bloco"><h2>${esc(b.titulo)}</h2>${b.html}</div>`).join('');
+}
+
+/* ---------- Atividades passo a passo ---------- */
+function renderExercicios(){
+  $('exercicios').innerHTML = SPEC.exercicios.map((ex, i) => {
+    const id = 'ex' + (i + 1), n = ex.passos.length;
+    const passos = ex.passos.map((p, j) => `
+      <div class="passo" id="${id}-passo-${j+1}">
+        <span class="passo-n">${j+1}</span><span class="passo-t">${esc(p.titulo)}</span>
+        <div class="calc">${p.calculo ? '$$' + esc(p.calculo) + '$$' : ''}</div>
+        ${(p.legenda && p.legenda.length) ? `<div class="legenda-eq"><span class="lg-t">Legenda dos símbolos</span>${p.legenda.map(l => `<span class="lg-i">$${esc(l[0])}$ = ${l[1]}</span>`).join('')}</div>` : ''}
+        ${p.porque ? `<div class="explicacao"><strong>Por que fazemos isso:</strong> ${p.porque}</div>` : ''}
+      </div>`).join('');
+    return `
+    <section class="exercise-card" id="${id}">
+      <h3>${esc(ex.titulo)}</h3>
+      <div class="enunciado">${ex.enunciado}</div>
+      <div class="controle" id="${id}-controle">
+        <button class="btn lock" id="${id}-btn-topo" disabled>🔒 Resolução bloqueada</button>
+        <span class="progresso" id="${id}-progresso"></span>
+      </div>
+      <div id="${id}-passos">${passos}
+        <div class="resposta" id="${id}-resposta"><strong>✅ Resposta final:</strong> ${ex.resposta}</div>
+      </div>
+    </section>`;
+  }).join('');
+  $('rodape').textContent = SPEC.rodape || '';
+}
+
+function iniciar(id, n){ $(id + '-btn-topo').style.display = 'none'; revelar(id, n, 1); }
+
+function revelar(id, n, k){
+  const passo = $(`${id}-passo-${k}`);
+  passo.style.display = 'block';
+  const antigo = passo.parentElement.querySelector('.nav-inline'); if (antigo) antigo.remove();
+  const nav = document.createElement('div'); nav.className = 'nav-inline';
+  if (k < n) {
+    nav.innerHTML = `<button class="btn" onclick="revelar('${id}',${n},${k+1})">▶ Próximo passo (${k+1} de ${n})</button>`;
+  } else {
+    $(id + '-resposta').style.display = 'block';
+    nav.innerHTML = `<button class="btn sec" onclick="reiniciar('${id}',${n})">🔄 Reiniciar resolução</button>`;
+  }
+  // o botão fica DENTRO do passo atual: não precisa rolar para avançar
+  passo.appendChild(nav);
+  // remove o botão do passo anterior
+  if (k > 1) { const ant = $(`${id}-passo-${k-1}`).querySelector('.nav-inline'); if (ant) ant.remove(); }
+  $(id + '-progresso').textContent = `Passo ${k} de ${n}`;
+  typeset(passo); if (k === n) typeset($(id + '-resposta'));
+  passo.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function reiniciar(id, n){
+  for (let k = 1; k <= n; k++) { const p = $(`${id}-passo-${k}`); p.style.display = 'none'; const nv = p.querySelector('.nav-inline'); if (nv) nv.remove(); }
+  $(id + '-resposta').style.display = 'none';
+  $(id + '-progresso').textContent = '';
+  $(id + '-btn-topo').style.display = '';
+  $(id).scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ---------- Bloquear / liberar as resoluções: só o professor (senha) ---------- */
+/* SHA-256 em JS puro (crypto.subtle não existe em páginas sem HTTPS) */
+function sha256(s){
+  const K=[],H=[];let p=2,n=0;const ip=x=>(x-(x|0))*4294967296|0;
+  const m=Math;
+  for(;n<64;p++){let c=1;for(let d=2;d*d<=p;d++)if(p%d==0){c=0;break}if(c){if(n<8)H[n]=ip(m.pow(p,.5));K[n++]=ip(m.pow(p,1/3))}}
+  const b=unescape(encodeURIComponent(s))+'\x80';const w=[];
+  for(let i=0;i<b.length;i++)w[i>>2]|=b.charCodeAt(i)<<(24-8*(i%4));
+  const L=Math.ceil((b.length+8)/64)*16;w[L-1]=(b.length-1)*8;for(let i=0;i<L;i++)w[i]|=0;
+  let h=H.slice(0,8);
+  for(let o=0;o<L;o+=16){const x=w.slice(o,o+16),v=h.slice();
+    for(let i=0;i<64;i++){
+      if(i>=16){const a=x[i-15],c=x[i-2];x[i]=(x[i-16]+(((a>>>7)|(a<<25))^((a>>>18)|(a<<14))^(a>>>3))+x[i-7]+(((c>>>17)|(c<<15))^((c>>>19)|(c<<13))^(c>>>10)))|0}
+      const e=v[4],a=v[0];
+      const t1=(v[7]+(((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7)))+((e&v[5])^(~e&v[6]))+K[i]+x[i])|0;
+      const t2=((((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10)))+((a&v[1])^(a&v[2])^(v[1]&v[2])))|0;
+      v.pop();v.unshift((t1+t2)|0);v[4]=(v[4]+t1)|0}
+    for(let i=0;i<8;i++)h[i]=(h[i]+v[i])|0}
+  return h.map(x=>('00000000'+(x>>>0).toString(16)).slice(-8)).join('');
+}
+const HASH = SPEC.senha_sha256 || '';
+let liberado = false, professor = false;
+try { professor = sessionStorage.getItem(key + '-prof') === '1'; } catch(e) {}
+
+function aplicarEstado(){
+  document.body.classList.toggle('liberado', liberado);
+  document.body.classList.toggle('prof', professor);
+  $('estado').textContent = (liberado ? '🔓 Respostas LIBERADAS' : '🔒 Respostas BLOQUEADAS')
+    + (SPEC.sync_url ? ' para todos os alunos' : ' neste aparelho') + ' — toque aqui ou na logo para ' + (liberado ? 'bloquear' : 'liberar');
+  SPEC.exercicios.forEach((ex, i) => {
+    const id = 'ex' + (i + 1), n = ex.passos.length;
+    for (let k = 1; k <= n; k++) {
+      const p = $(`${id}-passo-${k}`); p.style.display = liberado ? 'block' : 'none';
+      const nv = p.querySelector('.nav-inline'); if (nv) nv.remove();
+    }
+    $(id + '-resposta').style.display = liberado ? 'block' : 'none';
+    $(id + '-progresso').textContent = liberado ? 'Resolução completa' : '';
+    $(id + '-btn-topo').style.display = liberado ? 'none' : '';
+  });
+  typeset(); setTimeout(() => ajustar(), 150);
+}
+
+/* Liberar para todos: o estado fica num Firebase Realtime Database (leitura pública); alunos consultam a cada 8 s */
+async function lerRemoto(){
+  if (!SPEC.sync_url) return;
+  try {
+    const r = await fetch(SPEC.sync_url + (SPEC.sync_url.includes('?') ? '&' : '?') + 't=' + Date.now(), {cache:'no-store'});
+    const d = await r.json();
+    const novo = !!(d && d.liberado);
+    if (novo !== liberado) { liberado = novo; aplicarEstado(); }
+  } catch(e) {}
+}
+async function gravarRemoto(){
+  if (!SPEC.sync_url) return true;
+  try {
+    const r = await fetch(SPEC.sync_url, {method:'PUT', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({liberado, k: HASH, t: Date.now()})});
+    return r.ok;
+  } catch(e) { return false; }
+}
+async function alternar(){
+  liberado = !liberado; aplicarEstado();
+  if (SPEC.sync_url && !(await gravarRemoto())) { liberado = !liberado; aplicarEstado(); alert('Não foi possível salvar no servidor. Verifique a conexão e as regras do banco.'); }
+}
+function pedirSenha(){
+  $('senha').value = ''; $('senha-msg').textContent = ''; $('modal').classList.add('on'); setTimeout(() => $('senha').focus(), 50);
+}
+function tocar(){
+  if (professor || !HASH) { alternar(); return; }
+  pedirSenha();
+}
+$('form-senha').addEventListener('submit', ev => {
+  ev.preventDefault();
+  if (sha256($('senha').value) === HASH) {
+    professor = true; try { sessionStorage.setItem(key + '-prof', '1'); } catch(e) {}
+    $('modal').classList.remove('on'); alternar();
+  } else { $('senha-msg').textContent = 'Senha incorreta.'; $('senha').value = ''; }
+});
+$('senha-cancel').addEventListener('click', () => $('modal').classList.remove('on'));
+['logo','estado'].forEach(i => { const e = $(i); e.addEventListener('click', tocar);
+  e.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tocar(); } }); });
+
+iniciarSeletor(); renderTeoria(); renderExercicios(); aplicarEstado();
+if (SPEC.sync_url) { lerRemoto(); setInterval(lerRemoto, 8000); document.addEventListener('visibilitychange', () => { if (!document.hidden) lerRemoto(); }); }
+window.addEventListener('load', () => { if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(() => typeset()); else typeset(); });
+</script>
+</body>
+</html>
